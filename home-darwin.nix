@@ -425,6 +425,10 @@ in
     # Start it with `colima start` (see .bashrc.darwin for DOCKER_HOST).
     pkgs.colima
     pkgs.docker-client
+    # WireGuard without the App Store app: `sudo wg-quick up/down FILE.conf`.
+    # On macOS wg-quick needs wireguard-go to create the tunnel interface.
+    pkgs.wireguard-tools
+    pkgs.wireguard-go
     claude-bedrock
     claude-bedrock-set-key
     jira-set-token
