@@ -406,8 +406,7 @@ let
       (agent-shell-make-environment-variables
        "CLAUDE_CODE_USE_BEDROCK" "1"
        "AWS_REGION" "${bedrockRegion}"
-       "AWS_BEARER_TOKEN_BEDROCK" (agent-backends--bedrock-token)
-       :inherit-env t))
+       "AWS_BEARER_TOKEN_BEDROCK" (agent-backends--bedrock-token)))
 
     (provide 'agent-backends-bedrock)
     ;;; agent-backends-bedrock.el ends here

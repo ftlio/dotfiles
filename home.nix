@@ -87,8 +87,7 @@ let
         ('work nil)
         ('personal
          (agent-shell-make-environment-variables
-          "CLAUDE_CONFIG_DIR" "${claudePersonalDir}"
-          :inherit-env t))
+          "CLAUDE_CONFIG_DIR" "${claudePersonalDir}"))
         ('bedrock
          (if (fboundp 'agent-backends--bedrock-environment)
              (agent-backends--bedrock-environment)
@@ -109,8 +108,9 @@ let
             (alist-get profile agent-backends-claude-session-modes))
       (message "agent-shell Claude profile: %s" profile))
 
-    (defun agent-backends--start (profile name)
-      "Start a Claude session with PROFILE, in a buffer named after NAME."
+    (defun agent-backends--start (profile name &optional session-id)
+      "Start a Claude session with PROFILE, in a buffer named after NAME.
+    With SESSION-ID, resume that session rather than starting a new one."
       (require 'agent-shell)
       (let ((environment (agent-backends--environment profile))
             (config (copy-alist (agent-shell-anthropic-make-claude-code-config))))
@@ -123,7 +123,22 @@ let
               (alist-get :default-session-mode-id config)
               (let ((mode (alist-get profile agent-backends-claude-session-modes)))
                 (lambda () mode)))
-        (agent-shell-start :config config)))
+        (agent-shell-start :config config :session-id session-id)))
+
+    (defun agent-backends-profile (buffer)
+      "Return the Claude profile of the agent shell in BUFFER.
+    Nil if it is not a Claude shell.  The profile is read from the
+    environment the agent was started with, so it is right for plain
+    agent-shell sessions too, whatever the default has since become."
+      (let ((state (buffer-local-value 'agent-shell--state buffer)))
+        (when (eq (map-nested-elt state '(:agent-config :identifier)) 'claude-code)
+          (let ((environment
+                 (map-nested-elt state '(:client :environment-variables))))
+            (cond
+             ((member "CLAUDE_CODE_USE_BEDROCK=1" environment) 'bedrock)
+             ((member "CLAUDE_CONFIG_DIR=${claudePersonalDir}" environment)
+              'personal)
+             (t 'work))))))
 
     ;; Plain sessions use the default profile, work, until
     ;; `agent-backends-claude' says otherwise.
