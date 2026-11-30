@@ -12,6 +12,7 @@ tree-sitter/
 # Per-session state
 auto-save-list/
 agent/
+agent-shell-sessions.eld
 # persp-mode autosaves perspectives (buffer lists, window configs) here once
 # agent-shell-hq-toggle switches it on.
 persp-confs/
